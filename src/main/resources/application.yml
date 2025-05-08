@@ -1,2 +1,65 @@
-spring.application.name=flexbets-live
+#server:
+#  port: 8080
 
+spring:
+  application:
+    name: flexbets-live
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        batch_versioned_data: true
+  flyway:
+    enabled: true
+    schemas: sport
+    locations: classpath:db/migration
+  docker:
+    compose:
+      enabled: false
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  profiles:
+    active: mock
+  cache:
+    type: redis
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: 6379
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    org.springframework.web.reactive.function.client.ExchangeFunctions: DEBUG
+    reactor.netty.http.client: DEBUG
+    org.springframework.amqp: DEBUG
+    com.rabbitmq: DEBUG
+
+lsports:
+  username: ${LSPORTS_USERNAME}
+  password: ${LSPORTS_PASSWORD}
+  api:
+    url: https://stm-api.lsports.eu/Distribution/Start
+  inplay:
+    packageId: ${LSPORTS_INPLAY_PACKAGE_ID}
+    rabbitmq:
+      host: stm-inplay.lsports.eu
+      port: 5672
+  prematch:
+    packageId: ${LSPORTS_PREMATCH_PACKAGE_ID}
+    rabbitmq:
+      host: stm-prematch.lsports.eu
+      port: 5672
