@@ -13,8 +13,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-import static io.limeup.flexbets.live.model.enums.RabbitMQHost.IN_PLAY;
-import static io.limeup.flexbets.live.model.enums.RabbitMQHost.PREMATCH;
+import static io.limeup.flexbets.live.model.enums.RabbitMQHost.*;
 
 @Component
 @Slf4j
@@ -42,6 +41,7 @@ public class DynamicQueueInitializer {
             log.info("Distribution started successfully for service - {}.", PREMATCH);
             dynamicListenerService.registerListener(PREMATCH);
         }
+        dynamicListenerService.registerListener(STATS_SCORE);
     }
 
     private boolean startDistributionByPackageId(RabbitMQHost host) {
