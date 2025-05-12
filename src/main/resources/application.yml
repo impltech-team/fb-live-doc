@@ -48,6 +48,15 @@ logging:
     org.springframework.amqp: DEBUG
     com.rabbitmq: DEBUG
 
+statscore:
+  username: ${STATSCORE_CLIENT}
+  password: ${STATSCORE_SECRET}
+  inplay:
+    rabbitmq:
+      host: queue.statscore.com
+      port: 5672
+      virtualhost: statscore
+
 lsports:
   username: ${LSPORTS_USERNAME}
   password: ${LSPORTS_PASSWORD}
