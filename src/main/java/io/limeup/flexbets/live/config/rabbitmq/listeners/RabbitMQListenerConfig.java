@@ -24,4 +24,13 @@ public class RabbitMQListenerConfig {
         factory.setConnectionFactory(connectionFactory);
         return factory;
     }
+
+    @Bean(name = "inPlayStateScoreListenerFactory")
+    public SimpleRabbitListenerContainerFactory inPlayStateScoreListenerFactory(
+            @Qualifier("inPlayStateScoreConnectionFactory") CachingConnectionFactory connectionFactory) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        return factory;
+    }
+
 }
