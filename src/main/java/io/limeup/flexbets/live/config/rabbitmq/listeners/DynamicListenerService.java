@@ -64,7 +64,9 @@ public class DynamicListenerService {
             log.info("Host: {}, Message: {}", host.name(), msg);
             String redisKey = "events:" + host.name().toLowerCase();
             redisTemplate.convertAndSend(redisKey, msg);
+            redisTemplate.opsForList().leftPush(redisKey, msg);
             log.info("📦 [Redis] Pushed to key: {}", redisKey);
+            redisTemplate.expire(redisKey, Duration.ofDays(20));
         });
 
         container.start();
