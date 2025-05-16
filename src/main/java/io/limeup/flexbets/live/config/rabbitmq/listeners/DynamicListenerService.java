@@ -41,6 +41,7 @@ public class DynamicListenerService {
     }
 
     public void registerListener(RabbitMQHost host) {
+
         SimpleRabbitListenerContainerFactory factory =
                 switch (host) {
                     case IN_PLAY -> inPlayTrade360Factory;
@@ -62,9 +63,8 @@ public class DynamicListenerService {
 
             log.info("Host: {}, Message: {}", host.name(), msg);
             String redisKey = "events:" + host.name().toLowerCase();
-            redisTemplate.opsForList().leftPush(redisKey, msg);
+            redisTemplate.convertAndSend(redisKey, msg);
             log.info("📦 [Redis] Pushed to key: {}", redisKey);
-            redisTemplate.expire(redisKey, Duration.ofDays(20));
         });
 
         container.start();
