@@ -48,7 +48,7 @@ public class DynamicListenerService {
                     case PREMATCH -> preMatchtrade360Factory;
                     case STATS_SCORE -> inPlayStateScoreFactory;
                 };
-        // stascore queue is equal to  host username
+        // stats core queue is equal to  host username
         var queueName = statsScoreConfig.getUsername();
         if (host.equals(IN_PLAY) || host.equals(PREMATCH)) {
             var packageId = IN_PLAY.equals(host) ? lSportsConfig.getInplay().getPackageId() : lSportsConfig.getPrematch().getPackageId();
@@ -56,17 +56,26 @@ public class DynamicListenerService {
         }
 
         SimpleMessageListenerContainer container = factory.createListenerContainer();
-        log.info("📥 [RabbitMQ] Listening to queue: {}", queueName);
         container.setQueueNames(queueName);
         container.setMessageListener((Message message) -> {
             String msg = new String(message.getBody(), StandardCharsets.UTF_8);
 
-            log.info("Host: {}, Message: {}", host.name(), msg);
-            String redisKey = "events:" + host.name().toLowerCase();
-            redisTemplate.convertAndSend(redisKey, msg);
-            redisTemplate.opsForList().leftPush(redisKey, msg);
-            log.info("📦 [Redis] Pushed to key: {}", redisKey);
-            redisTemplate.expire(redisKey, Duration.ofDays(20));
+            try {
+                var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(msg);
+                int type = root.path("Header").path("Type").asInt(-1);
+                if (type == 31 || type == 32) {
+                    return;
+                }
+                log.info("Host: {}, Raw message: {}", host.name(), msg);
+                String redisKey = "events:" + host.name().toLowerCase();
+                redisTemplate.convertAndSend(redisKey, msg);
+                redisTemplate.opsForList().leftPush(redisKey, msg);
+                redisTemplate.expire(redisKey, Duration.ofDays(5));
+                log.info("📦 [Redis] Pushed to key: {}", redisKey);
+
+            } catch (Exception e) {
+                log.error("❌ Failed to process message from {}: {}", host.name(), e.getMessage());
+            }
         });
 
         container.start();
