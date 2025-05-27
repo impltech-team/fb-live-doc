@@ -1,11 +1,11 @@
 name: CodeQL
 
 on:
-  push:
-    branches: [feat/ci-docker]
-  # pull_request:
-  #   branches: [main]
-  #   types: [opened]
+  # push:
+  #   branches: [feat/ci-docker]
+  pull_request:
+    branches: [main]
+    types: [opened]
   workflow_dispatch:
 
 jobs:
