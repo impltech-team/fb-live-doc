@@ -78,7 +78,7 @@ jobs:
           echo "commit_short_sha=$calculatedSha" >> $GITHUB_ENV
 
       - name: Configure AWS credentials
-        uses: FlexBets/flexbets-sport/.github/workflows/oidc
+        uses: FlexBets/flexbets-sport/.github/workflows/oidc@main
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
 
