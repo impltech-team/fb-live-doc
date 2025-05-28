@@ -45,7 +45,7 @@ jobs:
 
       - name: Build .jar
         run: |
-          gradle init
+          gradle init --stacktrace
           chmod +x gradlew
           ./gradlew dependencies --no-daemon
           ./gradlew build -x test --no-daemon
