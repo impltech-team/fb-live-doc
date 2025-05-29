@@ -8,6 +8,8 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +40,15 @@ public class DynamicListenerService {
         this.lSportsConfig = lSportsConfig;
         this.statsScoreConfig = statsScoreConfig;
         this.redisTemplate = redisTemplate;
+    }
+
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void onStartup() {
+        log.info("🚀 Application started. Registering RabbitMQ listeners...");
+        registerListener(RabbitMQHost.PREMATCH);
+        registerListener(RabbitMQHost.IN_PLAY);
+        registerListener(RabbitMQHost.STATS_SCORE);
     }
 
     public void registerListener(RabbitMQHost host) {

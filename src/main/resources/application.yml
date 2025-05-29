@@ -28,8 +28,8 @@ logging:
     com.rabbitmq: DEBUG
 
 statscore:
-  username: ${STATSCORE_CLIENT}
-  password: ${STATSCORE_SECRET}
+  username: flexbets
+  password: sbeIyhmdUGiiBIUZvr2EiobwBXOVhXGLr4k
   inplay:
     rabbitmq:
       host: queue.statscore.com

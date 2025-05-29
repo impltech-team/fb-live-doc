@@ -32,10 +32,10 @@ public class DynamicQueueInitializer {
 
     @PostConstruct
     public void init() {
-        if (startDistributionByPackageId(IN_PLAY)) {
-            log.info("Distribution started successfully for service - {}.", IN_PLAY);
-            dynamicListenerService.registerListener(IN_PLAY);
-        }
+//        if (startDistributionByPackageId(IN_PLAY)) {
+//            log.info("Distribution started successfully for service - {}.", IN_PLAY);
+//            dynamicListenerService.registerListener(IN_PLAY);
+//        }
 
         if (startDistributionByPackageId(PREMATCH)) {
             log.info("Distribution started successfully for service - {}.", PREMATCH);
