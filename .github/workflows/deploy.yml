@@ -45,7 +45,6 @@ jobs:
 
       - name: Build .jar
         run: |
-          # gradle init
           chmod +x gradlew
           ./gradlew dependencies --no-daemon
           ./gradlew build -x test --no-daemon
@@ -105,7 +104,8 @@ jobs:
   #       contents: read
   #     strategy:
   #       matrix:
-  #         env: [dev,stage,prd]
+  #         # env: [dev,stage,prd]
+  #         env: [dev]
   #     env:
   #       ecs_cluster: ${{ matrix.env }}
   #       ecs_service: ${{ matrix.env }}
@@ -135,7 +135,7 @@ jobs:
   #             .registeredBy)' \
   #             task-raw.json > task-clear.json
   #           jq '
-  #           .containerDefinitions[0].image =
+  #           .containerDefinitions[1].image =
   #           "${{ needs.build-app.outputs.image_tag_result }}"
   #           ' task-clear.json > task-definition.json
 
