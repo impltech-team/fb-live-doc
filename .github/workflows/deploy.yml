@@ -17,6 +17,7 @@ jobs:
       contents: read
     outputs:
       image_tag_result: ${{ steps.build-and-push.outputs.image_tag_result }}
+      app_name: ${{ env.ecr_repository }}
     env:
       ecr_repository: flexbets-live
     steps:
@@ -95,54 +96,58 @@ jobs:
           docker push ${{ env.image_tag_result }}
           echo "image_tag_result=${{ env.image_tag_result }}" >> $GITHUB_OUTPUT
 
-  # update-ecs:
-  #     needs: [build-app]
-  #     name: Update ECS Task (${{ matrix.env }})
-  #     runs-on: ubuntu-latest
-  #     permissions:
-  #       id-token: write
-  #       contents: read
-  #     strategy:
-  #       matrix:
-  #         # env: [dev,stage,prd]
-  #         env: [dev]
-  #     env:
-  #       ecs_cluster: ${{ matrix.env }}
-  #       ecs_service: ${{ matrix.env }}
-  #       ecs_task: ${{ matrix.env }}-api
-  #     steps:
-  #       - run: echo ${{ matrix.env }}
-  #       - uses: actions/checkout@v4
-  #         id: checkout
+  update-ecs:
+      needs: [build-app]
+      name: Update ECS Task (${{ matrix.env }})
+      runs-on: ubuntu-latest
+      permissions:
+        id-token: write
+        contents: read
+      strategy:
+        matrix:
+          # env: [dev,stage,prd]
+          env: [dev]
+      env:
+        ecs_cluster: ${{ matrix.env }}
+        ecs_service: ${{ matrix.env }}
+        ecs_task: ${{ matrix.env }}-api
+      steps:
+        - run: echo ${{ matrix.env }}
+        - uses: actions/checkout@v4
+          id: checkout
 
-  #       - name: Configure AWS credentials
-  #         id: aws-credentials
-  #         uses: ./.github/workflows/oidc
-  #         with:
-  #           role-to-assume: ${{ secrets.IAM_ROLE }}
+        - name: Configure AWS credentials
+          id: aws-credentials
+          uses: ./.github/workflows/oidc
+          with:
+            role-to-assume: ${{ secrets.IAM_ROLE }}
 
-  #       - name: Update ECS task definition
-  #         id: task-def-update
-  #         timeout-minutes: 3
-  #         run: |
-  #           aws ecs describe-task-definition --task-definition ${{ env.ecs_task }} \
-  #             --query taskDefinition --output json > task-raw.json
-  #           jq 'del(.compatibilities,
-  #             .taskDefinitionArn,
-  #             .requiresAttributes,
-  #             .revision, .status,
-  #             .registeredAt,
-  #             .registeredBy)' \
-  #             task-raw.json > task-clear.json
-  #           jq '
-  #           .containerDefinitions[1].image =
-  #           "${{ needs.build-app.outputs.image_tag_result }}"
-  #           ' task-clear.json > task-definition.json
+        - name: Update ECS task definition
+          id: task-def-update
+          timeout-minutes: 3
+          run: |
+            aws ecs describe-task-definition --task-definition ${{ env.ecs_task }} \
+              --query taskDefinition --output json > task-raw.json
+            jq 'del(.compatibilities,
+              .taskDefinitionArn,
+              .requiresAttributes,
+              .revision, .status,
+              .registeredAt,
+              .registeredBy)' \
+              task-raw.json > task-clear.json
+            jq --arg image "${{ needs.build-app.outputs.image_tag_result }}" --arg name "${{ needs.build-app.outputs.app_name }}" '
+              .containerDefinitions |= map(
+              if .name == $name then
+                .image = $image
+              else
+                .
+              end
+              )' task-clear.json > task-definition.json
 
-  #       - name: Deploy to ECS
-  #         uses: aws-actions/amazon-ecs-deploy-task-definition@v1
-  #         with:
-  #           task-definition: task-definition.json
-  #           cluster: ${{ env.ecs_cluster }}
-  #           service: ${{ env.ecs_service }}
-  #           wait-for-service-stability: true
+        - name: Deploy to ECS
+          uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+          with:
+            task-definition: task-definition.json
+            cluster: ${{ env.ecs_cluster }}
+            service: ${{ env.ecs_service }}
+            wait-for-service-stability: true
