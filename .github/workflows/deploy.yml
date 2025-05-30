@@ -117,8 +117,7 @@ jobs:
           id: checkout
 
         - name: Configure AWS credentials
-          id: aws-credentials
-          uses: ./.github/workflows/oidc
+          uses: FlexBets/flexbets-sport/.github/actions/oidc@main
           with:
             role-to-assume: ${{ secrets.IAM_ROLE }}
 
