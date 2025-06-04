@@ -31,5 +31,6 @@ public class LSportsConfig {
     public static class Rabbitmq {
         private String host;
         private String port;
+        private String virtualhost;
     }
 }
