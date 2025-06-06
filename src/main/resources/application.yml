@@ -39,15 +39,15 @@ statscore:
 lsports:
   username: ${LSPORTS_USERNAME}
   password: ${LSPORTS_PASSWORD}
-  api:
-    url: https://stm-api.lsports.eu/Distribution/Start
   inplay:
     packageId: ${LSPORTS_INPLAY_PACKAGE_ID}
     rabbitmq:
       host: stm-inplay.lsports.eu
       port: 5672
+      virtualhost: StmInPlay
   prematch:
     packageId: ${LSPORTS_PREMATCH_PACKAGE_ID}
     rabbitmq:
       host: stm-prematch.lsports.eu
       port: 5672
+      virtualhost: StmPreMatch
