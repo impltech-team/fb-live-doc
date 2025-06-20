@@ -62,7 +62,7 @@ public class DynamicListenerService implements SmartLifecycle {
                     String redisKey = "events:" + host.name().toLowerCase();
                     redisTemplate.convertAndSend(redisKey, msg);
                     redisTemplate.opsForList().leftPush(redisKey, msg);
-                    redisTemplate.expire(redisKey, Duration.ofDays(5));
+                    redisTemplate.expire(redisKey, Duration.ofHours(1));
                     log.info("📦 [Redis] Pushed to key: {}", redisKey);
 
                 } catch (Exception e) {
